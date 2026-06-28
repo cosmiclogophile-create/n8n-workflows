@@ -1,0 +1,273 @@
+{
+  "name": "Customer Data to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d42dae4b-2188-49df-92dd-1ea3ace2f457",
+      "name": "On clicking execute",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 1: Manual Trigger\nClick the **Execute Workflow** button to start.\nThis node kicks off the workflow manually.",
+        "height": 120,
+        "width": 200
+      },
+      "id": "395b90f8-fe23-4809-9dd6-401b0b1783e6",
+      "name": "Sticky Note - Trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAllPeople",
+        "returnAll": true
+      },
+      "id": "0e988e60-f7e4-4a6b-a335-719dfee32709",
+      "name": "Customer Datastore - Generate some data",
+      "type": "n8n-nodes-base.n8nTrainingCustomerDatastore",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 2: Customer Datastore\nThis built-in n8n training node generates **sample customer data**.\nUse it to simulate real customer records for testing.",
+        "height": 140,
+        "width": 220
+      },
+      "id": "b3c9b6c1-ae91-49ec-8d0b-5c647d0c0c22",
+      "name": "Sticky Note - Datastore",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-001",
+              "name": "Full Name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "field-002",
+              "name": "ID",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "field-003",
+              "name": "Email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "field-004",
+              "name": "Created_t",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "738f9659-0555-4c12-b49a-472243a8c958",
+      "name": "Set - Prepare fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 3: Set - Prepare Fields\nThis is where we put the data in the format that **Google Sheets** expects.\n\n- Rename `name` → `Full Name`\n- Keep only: `ID`, `Email`\n- Drop all other raw fields\n- Add a `Created_t` timestamp field (ISO format)",
+        "height": 180
+      },
+      "id": "3762fc85-8c0d-4654-a1b2-514ebf0f421c",
+      "name": "Sticky Note - Set Fields",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        128,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $json.ID }}",
+            "Full Name": "={{ $json['Full Name'] }}",
+            "Email": "={{ $json.Email }}",
+            "Created_t": "={{ $json.Created_t }}"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "Created_t",
+              "displayName": "Created_t",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d55bac0a-6558-41ad-bb22-d27583de08bf",
+      "name": "Create or Update record in Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        464,
+        304
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "G0ue9d42PGT0QoPw",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Step 4: Google Sheets - Create or Update\nWrites each customer record to Google Sheets.\n\n- **Operation:** Append or Update (upsert)\n- **Match column:** `ID` (prevents duplicates)\n- **Columns written:** ID, Full Name, Email, Created_t\n\n⚠️ Replace `YOUR_GOOGLE_SHEET_ID` with your actual Sheet ID from the URL.",
+        "height": 200,
+        "width": 260
+      },
+      "id": "e84d844e-2517-49af-b5ad-989c7bd22057",
+      "name": "Sticky Note - Google Sheets",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        384,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚙️ Setup Instructions\n1. Connect your **Google Sheets OAuth2** credential.\n2. Replace `YOUR_GOOGLE_SHEET_ID` in the Google Sheets node with your actual Sheet ID (found in the sheet URL).\n3. Make sure your Google Sheet has headers: `ID`, `Full Name`, `Email`, `Created_t` in row 1.\n4. Click **Execute Workflow** to run.",
+        "width": 320,
+        "color": 4
+      },
+      "id": "77afb6b6-8752-45ff-8b2b-c7fee4b2d9a2",
+      "name": "Sticky Note - Setup1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        464
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On clicking execute": {
+      "main": [
+        [
+          {
+            "node": "Customer Datastore - Generate some data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Datastore - Generate some data": {
+      "main": [
+        [
+          {
+            "node": "Set - Prepare fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set - Prepare fields": {
+      "main": [
+        [
+          {
+            "node": "Create or Update record in Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f77169dc-ddd3-45a7-9814-7b5203bb27fc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "002cb948b518829255e447e27c67d081ecbf0cfe04e699410393c76cc7ad78eb"
+  },
+  "id": "r4IIo5sCZOGRInTU",
+  "tags": []
+}
